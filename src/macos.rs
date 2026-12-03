@@ -675,7 +675,13 @@ fn schedule_smoke(state: Weak<State>, mtm: MainThreadMarker) -> Retained<NSTimer
                 println!("Woke up on mouse movement");
             }
             10 => {
-                let cream = state.skins.borrow()[1].clone();
+                let cream = state
+                    .skins
+                    .borrow()
+                    .iter()
+                    .find(|skin| skin.id == "cream")
+                    .expect("Cream is a built-in skin")
+                    .clone();
                 state.scene.set_skin(cream).unwrap();
                 assert_eq!(state.scene.skin_id(), "cream");
                 println!("Switched to the Cream skin");

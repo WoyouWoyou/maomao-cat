@@ -24,7 +24,7 @@ open target/maomao-cat.app
 
 ## 换肤
 
-macOS 菜单栏或 Windows 系统托盘 → **换肤**，可直接选择内置的煤球或奶油。Windows 的皮肤目录为 `%LOCALAPPDATA%\maomao-cat\skins`。自定义皮肤放在「打开皮肤文件夹」显示的目录，每个皮肤一个子目录。
+macOS 菜单栏或 Windows 系统托盘 → **换肤**，可直接选择肥肥、煤球或奶油。新版预设使用肥肥，也会读取以前保存的皮肤选择。Windows 的皮肤目录为 `%LOCALAPPDATA%\maomao-cat\skins`。自定义皮肤放在「打开皮肤文件夹」显示的目录，每个皮肤一个子目录。
 
 ```text
 ~/Library/Application Support/maomao-cat/skins/
@@ -74,6 +74,6 @@ cargo run --locked --manifest-path tools/skin-art/Cargo.toml
 ./target/maomao-cat.app/Contents/MacOS/maomao-cat --smoke
 ```
 
-发布时推送与 `Cargo.toml` 和 `Info.plist` 版本一致的带注释标签（如 `v0.2.1`）。GitHub Actions 会在 macOS 和 Windows runner 上运行测试，构建并验证双平台 ZIP，再发布到同一个 GitHub Release。标签注释用作发布说明。
+发布时推送与 `Cargo.toml` 和 `Info.plist` 版本一致的带注释标签（如 `v0.2.2`）。GitHub Actions 会在 macOS 和 Windows runner 上运行测试，构建并验证双平台 ZIP，再发布到同一个 GitHub Release。标签注释用作发布说明。
 
 开源许可为 MIT。项目起源来自 KuroCat 的桌宠交互思路。[KuroCat 上游项目](https://github.com/qianyiai/kurocat)

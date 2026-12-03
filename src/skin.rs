@@ -90,8 +90,14 @@ pub(crate) fn skin_directory() -> io::Result<PathBuf> {
     Ok(path)
 }
 
-pub(crate) fn available() -> Vec<Skin> {
-    let mut skins = vec![
+fn built_in_skins() -> [Skin; 3] {
+    [
+        Skin {
+            // Keep the selection ID used by the original custom skin.
+            id: "ember".into(),
+            name: "肥肥".into(),
+            source: Source::BuiltIn(built_in!("feifei")),
+        },
         Skin {
             id: "coal".into(),
             name: "煤球 · Coal".into(),
@@ -102,7 +108,11 @@ pub(crate) fn available() -> Vec<Skin> {
             name: "奶油 · Cream".into(),
             source: Source::BuiltIn(built_in!("cream")),
         },
-    ];
+    ]
+}
+
+pub(crate) fn available() -> Vec<Skin> {
+    let mut skins = Vec::from(built_in_skins());
     if let Ok(entries) = skin_directory().and_then(fs::read_dir) {
         let mut custom = entries
             .flatten()
@@ -111,7 +121,7 @@ pub(crate) fn available() -> Vec<Skin> {
                     return None;
                 }
                 let id = entry.file_name().into_string().ok()?;
-                if !valid_id(&id) || matches!(id.as_str(), "coal" | "cream") {
+                if !valid_id(&id) || skins.iter().any(|skin| skin.id == id) {
                     return None;
                 }
                 let path = entry.path();
@@ -183,4 +193,24 @@ fn read_png(path: &Path) -> Option<Vec<u8>> {
     let width = u32::from_be_bytes(bytes.get(16..20)?.try_into().ok()?);
     let height = u32::from_be_bytes(bytes.get(20..24)?.try_into().ok()?);
     ((1..=768).contains(&width) && (1..=768).contains(&height)).then_some(bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_feifei_skin_embeds_each_pose() {
+        let [skin, _, _] = built_in_skins();
+        assert_eq!(skin.id, "ember");
+        assert_eq!(skin.name, "肥肥");
+        for (index, name) in FRAME_NAMES.iter().enumerate() {
+            let frame = skin
+                .frame(index)
+                .unwrap_or_else(|| panic!("missing {name}.png"));
+            assert!(matches!(frame, Cow::Borrowed(_)));
+            assert!(frame.starts_with(b"\x89PNG\r\n\x1a\n"), "{name}.png");
+            assert_eq!(&frame[16..24], &[0, 0, 0, 192, 0, 0, 0, 208], "{name}.png");
+        }
+    }
 }

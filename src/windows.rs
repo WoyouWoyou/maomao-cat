@@ -525,6 +525,14 @@ pub(crate) fn run(smoke: bool) -> io::Result<()> {
     app.redraw()?;
 
     if smoke {
+        let feifei = app
+            .skins
+            .first()
+            .filter(|skin| skin.name == "肥肥" && skin.id == "ember")
+            .ok_or_else(|| io::Error::other("the default Feifei skin is missing"))?;
+        app.scene.set_skin(feifei.clone())?;
+        app.redraw()?;
+        println!("Loaded the built-in Feifei skin");
         let (feed, check) = std::sync::mpsc::sync_channel(1);
         let _server = Server::start(move |notice| {
             let _ = feed.try_send(notice);
@@ -551,7 +559,12 @@ pub(crate) fn run(smoke: bool) -> io::Result<()> {
         app.gaze = Pose::LookLeft;
         app.key = app.keys[0];
         app.redraw()?;
-        app.scene.set_skin(app.skins[1].clone())?;
+        let cream = app
+            .skins
+            .iter()
+            .find(|skin| skin.id == "cream")
+            .ok_or_else(|| io::Error::other("the built-in Cream skin is missing"))?;
+        app.scene.set_skin(cream.clone())?;
         app.gesture = None;
         app.lying = true;
         app.key = None;
