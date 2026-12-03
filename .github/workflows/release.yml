@@ -1,0 +1,77 @@
+name: Release macOS
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish the universal macOS app
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: '1.100.1'
+      TAG: ${{ github.ref_name }}
+      MACOSX_DEPLOYMENT_TARGET: '12.0'
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Rust targets
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin
+
+      - name: Verify version and run tests
+        run: |
+          version=$(cargo metadata --no-deps --locked --format-version 1 | jq -er '.packages[] | select(.name == "maomao-cat") | .version')
+          test "$TAG" = "v$version"
+          test "$(plutil -extract CFBundleShortVersionString raw -o - Info.plist)" = "$version"
+          cargo test --locked
+
+      - name: Build, archive and verify the app
+        run: |
+          ./tools/build-app.sh --universal
+          mkdir dist
+          archive="maomao-cat-$TAG-macos-universal.zip"
+          ditto -c -k --sequesterRsrc --keepParent target/maomao-cat.app "dist/$archive"
+          (
+            cd dist
+            shasum -a 256 "$archive" > "$archive.sha256"
+            shasum -a 256 -c "$archive.sha256"
+          )
+          verify_dir=$(mktemp -d)
+          ditto -x -k "dist/$archive" "$verify_dir"
+          app="$verify_dir/maomao-cat.app"
+          codesign --verify --strict "$app"
+          lipo "$app/Contents/MacOS/maomao-cat" -verify_arch arm64 x86_64
+          "$app/Contents/MacOS/maomao-cat" --help
+
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive="maomao-cat-$TAG-macos-universal.zip"
+          if draft=$(gh release view "$TAG" --json isDraft --jq '.isDraft'); then
+            if [ "$draft" = false ]; then
+              gh release view "$TAG" --json assets |
+                jq -e --arg archive "$archive" \
+                  '[.assets[].name] | index($archive) != null and index($archive + ".sha256") != null'
+              exit 0
+            fi
+          else
+            gh release create "$TAG" --verify-tag --draft --title "maomao-cat $TAG" --notes-from-tag
+          fi
+          gh release upload "$TAG" "dist/$archive" "dist/$archive.sha256" --clobber
+          gh release edit "$TAG" --draft=false --latest

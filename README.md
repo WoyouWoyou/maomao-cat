@@ -4,6 +4,10 @@ macOS 桌面猫咪，用 Rust 和 AppKit 实现。支持键帽高亮、鼠标跟
 
 ## 安装
 
+从 [GitHub Releases](https://github.com/WoyouWoyou/maomao-cat/releases/latest) 下载 macOS 通用 ZIP，解压后把 `maomao-cat.app` 拖到「应用程序」。通用包支持 macOS 12+ 的 Apple Silicon 和 Intel Mac。Release 同时提供 SHA-256 校验文件。
+
+### 从源码构建
+
 需要 macOS 12+、Rust stable 和 Xcode Command Line Tools。
 
 ```sh
@@ -60,5 +64,7 @@ cargo run --locked --manifest-path tools/skin-art/Cargo.toml
 ./tools/build-app.sh
 ./target/maomao-cat.app/Contents/MacOS/maomao-cat --smoke
 ```
+
+发布时推送与 `Cargo.toml` 和 `Info.plist` 版本一致的带注释标签（如 `v0.2.0`）。GitHub Actions 会运行测试，生成并验证通用 ZIP，再发布到 GitHub Releases。标签注释用作发布说明。
 
 开源许可为 MIT。项目起源来自 KuroCat 的桌宠交互思路。[KuroCat 上游项目](https://github.com/qianyiai/kurocat)
