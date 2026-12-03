@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
-pub(super) const FRAME_NAMES: [&str; 13] = [
+pub(crate) const FRAME_NAMES: [&str; 13] = [
     "idle",
     "left",
     "right",
@@ -24,19 +24,19 @@ pub(super) const FRAME_NAMES: [&str; 13] = [
 macro_rules! built_in {
     ($name:literal) => {
         &[
-            include_bytes!(concat!("../../assets/skins/", $name, "/idle.png")),
-            include_bytes!(concat!("../../assets/skins/", $name, "/left.png")),
-            include_bytes!(concat!("../../assets/skins/", $name, "/right.png")),
-            include_bytes!(concat!("../../assets/skins/", $name, "/mouse.png")),
-            include_bytes!(concat!("../../assets/skins/", $name, "/up.png")),
-            include_bytes!(concat!("../../assets/skins/", $name, "/up-right.png")),
-            include_bytes!(concat!("../../assets/skins/", $name, "/look-right.png")),
-            include_bytes!(concat!("../../assets/skins/", $name, "/down-right.png")),
-            include_bytes!(concat!("../../assets/skins/", $name, "/down.png")),
-            include_bytes!(concat!("../../assets/skins/", $name, "/down-left.png")),
-            include_bytes!(concat!("../../assets/skins/", $name, "/look-left.png")),
-            include_bytes!(concat!("../../assets/skins/", $name, "/up-left.png")),
-            include_bytes!(concat!("../../assets/skins/", $name, "/resting.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/idle.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/left.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/right.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/mouse.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/up.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/up-right.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/look-right.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/down-right.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/down.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/down-left.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/look-left.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/up-left.png")),
+            include_bytes!(concat!("../assets/skins/", $name, "/resting.png")),
         ]
     };
 }
@@ -48,7 +48,7 @@ enum Source {
 }
 
 #[derive(Clone)]
-pub(super) struct Skin {
+pub(crate) struct Skin {
     pub id: String,
     pub name: String,
     source: Source,
@@ -71,18 +71,26 @@ impl Skin {
     }
 }
 
-pub(super) fn data_directory() -> io::Result<PathBuf> {
+#[cfg(target_os = "macos")]
+pub(crate) fn data_directory() -> io::Result<PathBuf> {
     let home = std::env::var_os("HOME").ok_or_else(|| io::Error::other("HOME is unavailable"))?;
     Ok(PathBuf::from(home).join("Library/Application Support/maomao-cat"))
 }
 
-pub(super) fn skin_directory() -> io::Result<PathBuf> {
+#[cfg(target_os = "windows")]
+pub(crate) fn data_directory() -> io::Result<PathBuf> {
+    let base = std::env::var_os("LOCALAPPDATA")
+        .ok_or_else(|| io::Error::other("LOCALAPPDATA is unavailable"))?;
+    Ok(PathBuf::from(base).join("maomao-cat"))
+}
+
+pub(crate) fn skin_directory() -> io::Result<PathBuf> {
     let path = data_directory()?.join("skins");
     fs::create_dir_all(&path)?;
     Ok(path)
 }
 
-pub(super) fn available() -> Vec<Skin> {
+pub(crate) fn available() -> Vec<Skin> {
     let mut skins = vec![
         Skin {
             id: "coal".into(),
@@ -130,14 +138,14 @@ pub(super) fn available() -> Vec<Skin> {
     skins
 }
 
-pub(super) fn selected_id() -> Option<String> {
+pub(crate) fn selected_id() -> Option<String> {
     fs::read_to_string(data_directory().ok()?.join("skin-id"))
         .ok()
         .map(|id| id.trim().to_owned())
         .filter(|id| valid_id(id))
 }
 
-pub(super) fn save_selection(id: &str) -> io::Result<()> {
+pub(crate) fn save_selection(id: &str) -> io::Result<()> {
     let directory = data_directory()?;
     fs::create_dir_all(&directory)?;
     let temp = directory.join(format!(".skin-id.{}.tmp", std::process::id()));

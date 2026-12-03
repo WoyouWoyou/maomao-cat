@@ -8,48 +8,12 @@ use objc2_app_kit::{
 };
 use objc2_foundation::{NSData, NSPoint, NSRect, NSSize, NSString, ns_string};
 
-use super::skin::{FRAME_NAMES, Skin};
+pub(crate) use crate::pose::Pose;
+use crate::skin::{FRAME_NAMES, Skin};
 
 pub(super) const WIDTH: f64 = 256.0;
 pub(super) const HEIGHT: f64 = 223.0;
 const SPRITE_SIZE: NSSize = NSSize::new(165.0, 179.0);
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum Pose {
-    Idle,
-    Left,
-    Right,
-    Mouse,
-    Up,
-    UpRight,
-    LookRight,
-    DownRight,
-    Down,
-    DownLeft,
-    LookLeft,
-    UpLeft,
-    Resting,
-}
-
-impl Pose {
-    pub(super) fn gaze(dx: f64, dy: f64) -> Self {
-        if dx.hypot(dy) < 40.0 {
-            return Self::Idle;
-        }
-        const DIRECTIONS: [Pose; 8] = [
-            Pose::LookRight,
-            Pose::UpRight,
-            Pose::Up,
-            Pose::UpLeft,
-            Pose::LookLeft,
-            Pose::DownLeft,
-            Pose::Down,
-            Pose::DownRight,
-        ];
-        let octant = (dy.atan2(dx) / std::f64::consts::FRAC_PI_4).round() as i32;
-        DIRECTIONS[octant.rem_euclid(8) as usize]
-    }
-}
 
 #[derive(Clone, Copy)]
 pub(super) struct Key {

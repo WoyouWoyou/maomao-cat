@@ -1,6 +1,5 @@
 mod bubble;
 mod scene;
-mod skin;
 
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
@@ -26,6 +25,7 @@ use objc2_foundation::{NSDate, NSPoint, NSRect, NSSize, NSString, NSTimer, NSURL
 use self::bubble::TaskBubble;
 use self::scene::{HEIGHT, Key, Pose, Scene, WIDTH, keyboard};
 use crate::notify::{Notice, Server};
+use crate::skin;
 
 const GAZE_HOLD: Duration = Duration::from_secs(2);
 const REST_AFTER_IDLE: Duration = Duration::from_secs(30);

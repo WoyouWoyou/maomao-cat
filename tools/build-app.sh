@@ -12,7 +12,7 @@ if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--universal" ]; }; then
 fi
 
 export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-12.0}"
-mkdir -p "$bundle/Contents/MacOS"
+mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
 if [ "${1:-}" = "--universal" ]; then
     for architecture in aarch64-apple-darwin x86_64-apple-darwin; do
         cargo build --release --locked --manifest-path "$root/Cargo.toml" \
@@ -30,6 +30,7 @@ else
 fi
 
 install -m 644 "$root/Info.plist" "$bundle/Contents/Info.plist"
+install -m 644 "$root/LICENSE" "$bundle/Contents/Resources/LICENSE.txt"
 plutil -lint "$bundle/Contents/Info.plist"
 codesign --force --sign "${MAOMAO_SIGNING_IDENTITY:--}" "$bundle"
 codesign --verify --strict "$bundle"
